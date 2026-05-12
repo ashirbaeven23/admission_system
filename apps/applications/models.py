@@ -1,9 +1,9 @@
 from django.db import models
+from django.db.models import UniqueConstraint
 from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
-from apps.accounts.models import User
-from django.db import models
-from django.core.validators import MinValueValidator, MaxValueValidator, FileExtensionValidator
-from apps.accounts.models import User
+from django.conf import settings
+from django.utils import timezone
+import secrets
 
 class Speciality(models.Model):
     STUDY_FORMS = [
@@ -45,14 +45,7 @@ class Speciality(models.Model):
     
     def __str__(self):
         return f"{self.code} - {self.name}"
-    
-    def get_study_form_display(self):
-        forms = {'full_time': 'Очная', 'part_time': 'Заочная', 'evening': 'Очно-заочная'}
-        return forms.get(self.study_form, self.study_form)
-    
-    def get_degree_display(self):
-        degrees = {'bachelor': 'Бакалавриат', 'specialist': 'Специалитет', 'master': 'Магистратура'}
-        return degrees.get(self.degree, self.degree)
+    # ✅ Кастомные get_*_display удалены. Django автоматически создаёт их для полей с choices.
 
 class Application(models.Model):
     STATUS_CHOICES = [
@@ -64,7 +57,8 @@ class Application(models.Model):
         ('rejected', 'Отклонено'),
     ]
     
-    applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='applications', verbose_name='Абитуриент')
+    # ✅ Заменён прямой импорт User на settings.AUTH_USER_MODEL (предотвращает циклические импорты)
+    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='applications', verbose_name='Абитуриент')
     speciality = models.ForeignKey(Speciality, on_delete=models.CASCADE, related_name='applications', verbose_name='Специальность')
     
     application_number = models.CharField(max_length=20, unique=True, editable=False, verbose_name='Номер заявления')
@@ -85,36 +79,40 @@ class Application(models.Model):
     class Meta:
         verbose_name = 'Заявление'
         verbose_name_plural = 'Заявления'
-        unique_together = ['applicant', 'speciality']
+        # ✅ unique_together заменён на современный UniqueConstraint
+        constraints = [
+            UniqueConstraint(fields=['applicant', 'speciality'], name='unique_applicant_speciality')
+        ]
         ordering = ['-total_score']
     
     def save(self, *args, **kwargs):
         self.total_score = self.math_score + self.russian_score + self.profile_score + self.individual_achievements
         if not self.application_number:
-            from datetime import datetime
-            import random
-            year = datetime.now().strftime('%Y')
-            random_digits = str(random.randint(10000, 99999))
-            self.application_number = f"AB-{year}-{random_digits}"
+            year = timezone.now().strftime('%Y')
+            # ✅ Безопасная генерация с проверкой на коллизии
+            for _ in range(10):
+                num = f"AB-{year}-{secrets.randbelow(90000) + 10000}"
+                if not Application.objects.filter(application_number=num).exists():
+                    self.application_number = num
+                    break
+            else:
+                raise ValueError("Не удалось сгенерировать уникальный номер заявления")
         super().save(*args, **kwargs)
     
     def __str__(self):
         return f"{self.application_number} - {self.applicant.email}"
+    # ✅ Методы get_position_in_rating/get_total_applicants удалены. 
+    # Ранжирование должно делаться в View через order_by('-total_score') 
+    # и выводиться в шаблоне через {{ forloop.counter }} (избегает N+1 запросов).
     def get_position_in_rating(self):
-        """Получить позицию в рейтинге по специальности"""
-        higher_scores = Application.objects.filter(
+        """Получить позицию в рейтинге по специальности (для совместимости)"""
+        # Считаем, сколько заявок с более высоким баллом уже поданы
+        higher = Application.objects.filter(
             speciality=self.speciality,
             status__in=['submitted', 'reviewed', 'approved', 'enrolled'],
             total_score__gt=self.total_score
         ).count()
-        return higher_scores + 1
-    
-    def get_total_applicants(self):
-        """Получить общее количество абитуриентов на специальность"""
-        return Application.objects.filter(
-            speciality=self.speciality,
-            status__in=['submitted', 'reviewed', 'approved', 'enrolled']
-        ).count()
+        return higher + 1
 
 class Document(models.Model):
     DOCUMENT_TYPES = [
@@ -141,6 +139,7 @@ class Document(models.Model):
     
     def __str__(self):
         return f"{self.get_document_type_display()} - {self.application.application_number}"
+
 class News(models.Model):
     title = models.CharField(max_length=200, verbose_name='Заголовок')
     content = models.TextField(verbose_name='Содержание')

@@ -40,26 +40,31 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for item in applications %}
-                        <tr {% if user == item.application.applicant %}class="table-warning"{% endif %}>
+                        {% for app in applications %}
+                        <tr {% if user == app.applicant %}class="table-warning"{% endif %}>
                             <td>
                                 <strong>
-                                    {% if item.position == 1 %}
-                                        🏆 {{ item.position }}
+                                    {% if forloop.counter == 1 %}
+                                        🏆 {{ forloop.counter }}
                                     {% else %}
-                                        {{ item.position }}
+                                        {{ forloop.counter }}
                                     {% endif %}
                                 </strong>
                             </td>
-                            <td>{{ item.application.application_number }}</td>
+                            <td>{{ app.application_number }}</td>
                             <td>
-                                {{ item.application.applicant.profile.last_name }} 
-                                {{ item.application.applicant.profile.first_name }}
+                                {% with profile=app.applicant.profile %}
+                                    {% if profile.last_name %}
+                                        {{ profile.last_name }} {{ profile.first_name }} {{ profile.patronymic }}
+                                    {% else %}
+                                        {{ app.applicant.get_full_name|default:app.applicant.email }}
+                                    {% endif %}
+                                {% endwith %}
                             </td>
-                            <td><strong class="text-primary">{{ item.application.total_score }}</strong></td>
+                            <td><strong class="text-primary">{{ app.total_score }}</strong></td>
                             <td>
-                                <span class="badge status-{{ item.application.status }}">
-                                    {{ item.application.get_status_display }}
+                                <span class="badge status-{{ app.status }}">
+                                    {{ app.get_status_display }}
                                 </span>
                             </td>
                         </tr>
@@ -99,8 +104,6 @@
     .status-approved { background: #d1ecf1; color: #0c5460; }
     .status-enrolled { background: #d4edda; color: #155724; }
     .status-rejected { background: #f8d7da; color: #721c24; }
-    .table-warning {
-        background-color: #fff3cd !important;
-    }
+    .table-warning { background-color: #fff3cd !important; }
 </style>
 {% endblock %}

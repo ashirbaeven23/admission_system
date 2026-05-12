@@ -34,8 +34,16 @@
                                     {% else %}
                                         <span class="text-muted">—</span>
                                     {% endif %}
-                                </td>
                                 <td>
+                                    {% if app.status == 'draft' %}
+                                        <form action="{% url 'applications:submit_application' app.id %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                        <button type="submit" class="btn btn-success btn-sm">✅ Отправить на проверку</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
                                     <span class="badge status-{{ app.status }}">
                                         {{ app.get_status_display }}
                                     </span>
