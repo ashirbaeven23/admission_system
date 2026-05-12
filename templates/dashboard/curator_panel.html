@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Панель куратора</h1>
+            <p class="text-muted">Верификация, зачисление и формирование приказов</p>
+        </div>
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">На верификации</h5>
+                    <h2 class="display-4">{{ stats.pending_verification|default:0 }}</h2>
+                    <small>требуют проверки</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Одобрено</h5>
+                    <h2 class="display-4">{{ stats.approved_total|default:0 }}</h2>
+                    <small>ожидают зачисления</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Зачислено</h5>
+                    <h2 class="display-4">{{ stats.enrolled_total|default:0 }}</h2>
+                    <small>студентов</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Отклонено</h5>
+                    <h2 class="display-4">{{ stats.rejected_total|default:0 }}</h2>
+                    <small>за весь период</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Прогресс зачисления по специальностям -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Прогресс заполнения бюджетных мест</h5>
+                </div>
+                <div class="card-body">
+                    {% for spec in specialities %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span><strong>{{ spec.name }}</strong> ({{ spec.code }})</span>
+                            <span>{{ spec.enrolled_count }} / {{ spec.budget_places }} мест</span>
+                        </div>
+                        <div class="progress">
+                            {% widthratio spec.enrolled_count spec.budget_places 100 as percent %}
+                            <div class="progress-bar {% if percent >= 100 %}bg-success{% elif percent >= 70 %}bg-info{% elif percent >= 40 %}bg-warning{% else %}bg-secondary{% endif %}" 
+                                 style="width: {{ percent }}%">
+                                {{ percent }}%
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            Заявлений: {{ spec.total_applications }} | 
+                            Ср. балл: {{ spec.avg_score|floatformat:1|default:"0" }} |
+                            Конкурс: {% widthratio spec.total_applications spec.budget_places 1 %}:1
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Топ абитуриентов -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> Топ-10 абитуриентов по баллам</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Место</th>
+                                    <th>ФИО</th>
+                                    <th>Специальность</th>
+                                    <th>Баллы</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in top_applicants %}
+                                <tr>
+                                    <td>
+                                        {% if forloop.counter == 1 %}🥇
+                                        {% elif forloop.counter == 2 %}🥈
+                                        {% elif forloop.counter == 3 %}🥉
+                                        {% else %}{{ forloop.counter }}{% endif %}
+                                    </td>
+                                    <td>{{ item.applicant.profile.last_name }} {{ item.applicant.profile.first_name }}</small></td>
+                                    <td>{{ item.speciality.name|truncatechars:25 }}</small></td>
+                                    <td><strong class="text-primary">{{ item.total_score }}</strong></td>
+                                    <td>
+                                        <span class="badge status-{{ item.status }}">
+                                            {{ item.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Последние зачисления</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for app in recent_enrollments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ app.applicant.profile.last_name }} {{ app.applicant.profile.first_name }}</strong><br>
+                                    <small class="text-muted">{{ app.speciality.name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success">{{ app.updated_at|date:"d.m.Y" }}</span><br>
+                                    <small>{{ app.total_score }} баллов</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">Нет зачисленных</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Заявки на верификацию -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Заявки на верификацию</h5>
+        </div>
+        <div class="card-body">
+            {% if pending_applications %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr class="table-primary">
+                            <th>№ заявления</th>
+                            <th>Абитуриент</th>
+                            <th>Специальность</th>
+                            <th>Баллы</th>
+                            <th>Документы</th>
+                            <th>Ожидание</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in pending_applications %}
+                        <tr>
+                            <td><strong>{{ app.application_number }}</strong></td>
+                            <td>{{ app.applicant.profile.last_name }} {{ app.applicant.profile.first_name }}<br>
+                                <small class="text-muted">{{ app.applicant.phone }}</small>
+                            </td>
+                            <td>{{ app.speciality.name }}<br>
+                                <small class="text-muted">{{ app.speciality.code }}</small>
+                            </td>
+                            <td><strong class="text-primary">{{ app.total_score }}</strong></td>
+                            <td>
+                                <span class="badge bg-info">{{ app.documents.count }}</span>
+                                <a href="#" class="btn btn-link btn-sm" onclick="viewDocs({{ app.id }})">просмотр</a>
+                            </td>
+                            <td>
+                                {% with wait_time=app.created_at|timesince %}
+                                    {% if "days" in wait_time %}
+                                        <span class="badge bg-danger">{{ wait_time }}</span>
+                                    {% elif "hours" in wait_time %}
+                                        <span class="badge bg-warning">{{ wait_time }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ wait_time }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'dashboard:verify_application' app.id %}" class="btn btn-warning">
+                                        <i class="bi bi-check-circle"></i> Верифицировать
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-success text-center">
+                <i class="bi bi-check-circle-fill fs-1"></i>
+                <p class="mt-2 mb-0">Нет заявок на верификацию!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Быстрые действия -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Формирование списков зачисления</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'dashboard:enrollment_lists' %}">
+                        <div class="input-group">
+                            <select name="speciality_id" class="form-select" required>
+                                <option value="">Выберите специальность</option>
+                                {% for spec in specialities %}
+                                <option value="{{ spec.id }}">
+                                    {{ spec.name }} (мест: {{ spec.budget_places }}, зачислено: {{ spec.enrolled_count }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary">Сформировать</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Экспорт данных</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2 d-md-flex">
+                        <a href="{% url 'dashboard:download_excel_report' %}" class="btn btn-success">
+                            <i class="bi bi-file-excel"></i> Excel отчет
+                        </a>
+                        <a href="#" class="btn btn-danger">
+                            <i class="bi bi-file-pdf"></i> PDF отчет
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-approved { background: #d1ecf1; color: #0c5460; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+    .status-enrolled { background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+    .status-reviewed { background: #fff3cd; color: #856404; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
+    .progress { height: 25px; }
+    .progress-bar { font-size: 12px; line-height: 25px; }
+</style>
+
+<script>
+    function viewDocs(appId) {
+        // Можно реализовать модальное окно с документами
+        alert('Просмотр документов заявки №' + appId);
+    }
+</script>
+{% endblock %}

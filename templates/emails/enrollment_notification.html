@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            padding: 20px;
+        }
+        .order-details {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Поздравляем с зачислением! 🎉</h2>
+        </div>
+        
+        <div class="content">
+            <p>Уважаемый(ая) <strong>{{ applicant.profile.last_name }} {{ applicant.profile.first_name }}</strong>!</p>
+            
+            <p>Поздравляем Вас с зачислением в <strong>Колледж Будущего</strong>!</p>
+            
+            <div class="order-details">
+                <h3>Детали зачисления:</h3>
+                <p><strong>Номер заявления:</strong> {{ application.application_number }}</p>
+                <p><strong>Специальность:</strong> {{ speciality.code }} - {{ speciality.name }}</p>
+                <p><strong>Форма обучения:</strong> {{ speciality.get_study_form_display }}</p>
+                <p><strong>Срок обучения:</strong> {{ speciality.duration }} года</p>
+                <p><strong>Сумма баллов:</strong> {{ application.total_score }}</p>
+            </div>
+            
+            <p>К настоящему письму прикреплен приказ о зачислении. Пожалуйста, сохраните его.</p>
+            
+            <p>Для получения дополнительной информации свяжитесь с приемной комиссией:<br>
+            Телефон: +7 (495) 123-45-67<br>
+            Email: admission@college.ru</p>
+            
+            <p>С уважением,<br>
+            <strong>Приемная комиссия Колледжа Будущего</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 Колледж Будущего. Все права защищены.</p>
+        </div>
+    </div>
+</body>
+</html>

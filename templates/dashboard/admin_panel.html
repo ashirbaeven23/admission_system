@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Панель администратора</h1>
+            <p class="text-muted">Полное управление системой приёмной комиссии</p>
+        </div>
+    </div>
+    
+    <!-- Ключевые показатели -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <i class="bi bi-people display-4"></i>
+                    <h2 class="display-4">{{ stats.total_users|default:0 }}</h2>
+                    <p>Всего пользователей</p>
+                    <small>👨‍🎓 {{ stats.total_applicants }} абитуриентов</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-text display-4"></i>
+                    <h2 class="display-4">{{ stats.total_applications|default:0 }}</h2>
+                    <p>Всего заявлений</p>
+                    <small>📅 {{ stats.applications_today }} за сегодня</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <i class="bi bi-book display-4"></i>
+                    <h2 class="display-4">{{ speciality_stats|length }}</h2>
+                    <p>Специальностей</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-graph-up display-4"></i>
+                    <h2 class="display-4">{{ stats.total_documents|default:0 }}</h2>
+                    <p>Документов</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Графики -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Статусы заявлений</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Динамика поступлений (за 30 дней)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="trendChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Таблица специальностей (исправленная) -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📊 Статистика по специальностям</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Код</th>
+                            <th>Специальность</th>
+                            <th class="text-center">Заявлений</th>
+                            <th class="text-center">Ср. балл</th>
+                            <th class="text-center">Мин. балл</th>
+                            <th class="text-center">Макс. балл</th>
+                            <th class="text-center">Зачислено</th>
+                            <th class="text-center">Бюджетных мест</th>
+                            <th class="text-center">Заполненность</th>
+                            <th class="text-center">Конкурс</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for spec in speciality_stats %}
+                        <tr>
+                            <td><code>{{ spec.code }}</code></td>
+                            <td><strong>{{ spec.name }}</strong></td>
+                            <td class="text-center">
+                                <span class="badge bg-primary">{{ spec.applications_count|default:0 }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ spec.avg_score|floatformat:1|default:"0" }}</span>
+                            </td>
+                            <td class="text-center">{{ spec.min_score|default:"—" }}</td>
+                            <td class="text-center">{{ spec.max_score|default:"—" }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-success">{{ spec.enrolled_count|default:0 }}</span>
+                            </td>
+                            <td class="text-center">{{ spec.budget_places }}</td>
+                            <td class="text-center">
+                                <div class="progress" style="height: 20px; width: 100px; margin: 0 auto;">
+                                    {% widthratio spec.enrolled_count spec.budget_places 100 as percent %}
+                                    <div class="progress-bar {% if percent >= 100 %}bg-success{% elif percent >= 70 %}bg-info{% else %}bg-warning{% endif %}" 
+                                         style="width: {{ percent }}%">
+                                        {{ percent }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                {% if spec.applications_count and spec.budget_places %}
+                                    {{ spec.applications_count }}:{{ spec.budget_places }}
+                                {% else %}
+                                    0:0
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center">Нет данных</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Топ и недавние заявления -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">🏆 Топ-5 абитуриентов</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Место</th>
+                                    <th>ФИО</th>
+                                    <th>Специальность</th>
+                                    <th>Баллы</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in top_applicants %}
+                                <tr>
+                                    <td>
+                                        {% if forloop.counter == 1 %}🥇
+                                        {% elif forloop.counter == 2 %}🥈
+                                        {% elif forloop.counter == 3 %}🥉
+                                        {% else %}{{ forloop.counter }}{% endif %}
+                                    </td>
+                                    <td>{{ app.applicant.profile.last_name }} {{ app.applicant.profile.first_name }}</td>
+                                    <td>{{ app.speciality.name|truncatechars:25 }}</td>
+                                    <td><strong>{{ app.total_score }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📋 Последние заявления</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for app in recent_applications %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ app.application_number }}</strong><br>
+                                    <small>{{ app.applicant.profile.last_name }} {{ app.applicant.profile.first_name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-secondary">{{ app.get_status_display }}</span><br>
+                                    <small>{{ app.created_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">Нет заявлений</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // График статусов
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusLabels = [];
+    const statusCounts = [];
+    {% for s in status_stats %}
+    statusLabels.push('{{ s.status }}');
+    statusCounts.push({{ s.count }});
+    {% endfor %}
+    
+    new Chart(statusCtx, {
+        type: 'pie',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusCounts,
+                backgroundColor: ['#6c757d', '#0d6efd', '#ffc107', '#20c997', '#198754', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    // График динамики
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    const dailyStats = {{ daily_stats|safe }};
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: dailyStats.map(item => item.date),
+            datasets: [{
+                label: 'Заявлений',
+                data: dailyStats.map(item => item.count),
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+</script>
+
+<style>
+    .progress { height: 20px; border-radius: 10px; }
+    .progress-bar { font-size: 11px; line-height: 20px; }
+    .table-bordered td, .table-bordered th { border: 1px solid #dee2e6; vertical-align: middle; }
+    .badge { font-size: 12px; padding: 5px 10px; }
+    .list-group-item:hover { background-color: #f8f9fa; }
+</style>
+{% endblock %}

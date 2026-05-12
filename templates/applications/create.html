@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Подача заявления</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h5 class="mt-3">1. Личные данные</h5>
+                    <div class="row">
+                        <div class="col-md-4">{{ form.last_name|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.first_name|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.patronymic|as_crispy_field }}</div>
+                    </div>
+                    
+                    <h5 class="mt-4">2. Паспортные данные</h5>
+                    <div class="row">
+                        <div class="col-md-2">{{ form.passport_series|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ form.passport_number|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.passport_issued_by|as_crispy_field }}</div>
+                        <div class="col-md-3">{{ form.passport_issued_date|as_crispy_field }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">{{ form.snils|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.birth_date|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.birth_place|as_crispy_field }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">{{ form.address|as_crispy_field }}</div>
+                    </div>
+                    
+                    <h5 class="mt-4">3. Выбор специальности</h5>
+                    {{ form.speciality|as_crispy_field }}
+                    
+                    <h5 class="mt-4">4. Баллы ЕГЭ</h5>
+                    <div class="row">
+                        <div class="col-md-4">{{ form.math_score|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.russian_score|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.profile_score|as_crispy_field }}</div>
+                    </div>
+                    
+                    <h5 class="mt-4">5. Индивидуальные достижения</h5>
+                    {{ form.individual_achievements|as_crispy_field }}
+                    
+                    <button type="submit" class="btn btn-primary w-100 mt-4">
+                        <i class="bi bi-send"></i> Подать заявление
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

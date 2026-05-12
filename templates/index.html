@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row min-vh-100 align-items-center">
+    <div class="col-md-6 mx-auto text-center">
+        <div class="card p-5">
+            <h1 class="display-4 mb-4">Добро пожаловать!</h1>
+            <p class="lead mb-4">Электронная приёмная комиссия</p>
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4">Подать заявление</a>
+                <a href="{% url 'applications:rating_list' %}" class="btn btn-outline-secondary btn-lg px-4">Рейтинг</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

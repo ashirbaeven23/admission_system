@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+*.egg-info/
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Django
+*.log
+*.pot
+*.pyc
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/static/
+/media/
+
+# Backup files
+*.bak
+*.backup
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.ws
+*.code-workspace
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.lnk
+Desktop.ini
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+*.cover
+*.test
+
+# Logs
+logs/
+*.log
+
+# Media and uploads
+media/
+orders/
+reports/
+
+# Secrets
+*.key
+*.pem
+*.crt
+*.p12
+
+# Database
+*.sql
+*.sqlite3
+
+# Misc
+*.swp
+*.swo
+*~
+.dmypy.json
+dmypy.json
+pyrightconfig.json

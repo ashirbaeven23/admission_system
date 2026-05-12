@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <!-- Информация о пользователе -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Мой профиль</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Данные аккаунта</h5>
+                        <table class="table table-borderless">
+                            <tr><td style="width: 150px;"><strong>Email:</strong></td><td>{{ user.email }}</td></tr>
+                            <tr><td><strong>Роль:</strong></td><td>{{ user.get_role_display }}</td></tr>
+                            <tr><td><strong>Телефон:</strong></td><td>{{ user.phone|default:"Не указан" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Личные данные</h5>
+                        <table class="table table-borderless">
+                            <tr><td style="width: 150px;"><strong>ФИО:</strong></td><td>{{ user.profile.last_name }} {{ user.profile.first_name }} {{ user.profile.patronymic }}</td></tr>
+                            <tr><td><strong>Дата рождения:</strong></td><td>{{ user.profile.birth_date|date:"d.m.Y"|default:"Не указана" }}</td></tr>
+                            <tr><td><strong>СНИЛС:</strong>{% if user.profile.snils %}{{ user.profile.snils }}{% else %}Не указан{% endif %}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Лучшая позиция в рейтинге -->
+        {% if best_application %}
+        <div class="card shadow-sm mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-center text-white">
+                <i class="bi bi-trophy display-1"></i>
+                <h3 class="mt-3">Ваша лучшая позиция в рейтинге</h3>
+                <div class="display-1 fw-bold">{{ best_position }}</div>
+                <p class="lead">место среди всех абитуриентов</p>
+                <p>Специальность: <strong>{{ best_application.application.speciality.name }}</strong></p>
+                <p>Сумма баллов: <strong>{{ best_application.application.total_score }}</strong></p>
+            </div>
+        </div>
+        {% else %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center text-muted">
+                <i class="bi bi-graph-up display-4"></i>
+                <h4 class="mt-3">У вас пока нет заявлений</h4>
+                <p>Подайте заявление, чтобы участвовать в рейтинге</p>
+                <a href="{% url 'applications:create' %}" class="btn btn-primary">Подать заявление</a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Таблица с рейтингом по всем заявлениям -->
+        {% if applications_with_rating %}
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Рейтинг по специальностям</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="table-primary">
+                                <th>Специальность</th>
+                                <th>Номер заявления</th>
+                                <th>Баллы</th>
+                                <th>Ваше место</th>
+                                <th>Всего</th>
+                                <th>Статус</th>
+                                <th>Прогноз</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in applications_with_rating %}
+                            <tr>
+                                <td><strong>{{ item.application.speciality.name }}</strong><br>
+                                    <small class="text-muted">{{ item.application.speciality.code }}</small>
+                                 </td>
+                                <td>{{ item.application.application_number }}</td>
+                                <td><span class="fw-bold">{{ item.application.total_score }}</span></td>
+                                <td>
+                                    <span class="badge {% if item.position <= item.application.speciality.budget_places %}bg-success{% else %}bg-warning{% endif %} fs-6">
+                                        {{ item.position }}
+                                    </span>
+                                 </td>
+                                <td>{{ item.total }}</td>
+                                <td>
+                                    <span class="badge status-{{ item.application.status }}">
+                                        {{ item.application.get_status_display }}
+                                    </span>
+                                 </td>
+                                <td>
+                                    {% if item.position <= item.application.speciality.budget_places %}
+                                        <span class="text-success">
+                                            <i class="bi bi-check-circle-fill"></i> Шанс высокий
+                                        </span>
+                                    {% elif item.position <= 50 %}
+                                        <span class="text-warning">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> Шанс средний
+                                        </span>
+                                    {% else %}
+                                        <span class="text-danger">
+                                            <i class="bi bi-x-circle-fill"></i> Шанс низкий
+                                        </span>
+                                    {% endif %}
+                                 </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    .fs-6 {
+        font-size: 1rem !important;
+        padding: 5px 10px;
+    }
+</style>
+{% endblock %}

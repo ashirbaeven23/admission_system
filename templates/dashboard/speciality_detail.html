@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard:specialities' %}">Специальности</a></li>
+                    <li class="breadcrumb-item active">{{ speciality.name }}</li>
+                </ol>
+            </nav>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">{{ speciality.code }} - {{ speciality.name }}</h1>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <h5><i class="bi bi-trophy"></i> Проходной балл 2025</h5>
+                                <p class="display-6 text-primary">{{ speciality.passing_score_2025 }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <h5><i class="bi bi-cash"></i> Стоимость обучения</h5>
+                                <p class="h3 text-primary">{{ speciality.tuition_fee }} ₽/год</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h4>Описание специальности</h4>
+                    <p>{{ speciality.description }}</p>
+                    
+                    <h4 class="mt-4">Ключевые дисциплины</h4>
+                    <p>{{ speciality.curriculum|default:"Информация уточняется" }}</p>
+                    
+                    <h4 class="mt-4">Карьерные перспективы</h4>
+                    <p>{{ speciality.career_opportunities|default:"Информация уточняется" }}</p>
+                    
+                    <hr>
+                    
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded">
+                                <h3>{{ speciality.duration }}</h3>
+                                <p>года обучения</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded">
+                                <h3>{{ speciality.budget_places }}</h3>
+                                <p>бюджетных мест</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded">
+                                <h3>{{ speciality.paid_places }}</h3>
+                                <p>платных мест</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'applications:create' %}" class="btn btn-primary btn-lg w-100">Подать заявление на эту специальность</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Рейтинг специальности -->
+            {% if applications %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">Топ-10 абитуриентов</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Место</th>
+                                    <th>Номер заявления</th>
+                                    <th>Сумма баллов</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                <tr>
+                                    <td><strong>{{ forloop.counter }}</strong></td>
+                                    <td>{{ app.application_number }}</td>
+                                    <td><strong>{{ app.total_score }}</strong></td>
+                                    <td><span class="badge status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

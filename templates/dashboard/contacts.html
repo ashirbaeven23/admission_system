@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">Контакты</h1>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4><i class="bi bi-geo-alt"></i> Адрес</h4>
+                            <p>г. Москва, ул. Студенческая, д. 1<br>Индекс: 123456</p>
+                            
+                            <h4 class="mt-4"><i class="bi bi-telephone"></i> Телефоны</h4>
+                            <p>Приемная комиссия: +7 (495) 123-45-67<br>
+                            Канцелярия: +7 (495) 123-45-68</p>
+                            
+                            <h4 class="mt-4"><i class="bi bi-envelope"></i> Email</h4>
+                            <p>info@college.ru<br>admission@college.ru</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h4><i class="bi bi-clock"></i> Режим работы</h4>
+                            <p><strong>Приемная комиссия:</strong><br>
+                            Пн-Пт: 09:00 - 18:00<br>
+                            Сб: 10:00 - 15:00<br>
+                            Вс: выходной</p>
+                            
+                            <h4 class="mt-4"><i class="bi bi-globe"></i> Социальные сети</h4>
+                            <p>
+                                <a href="#" class="btn btn-outline-primary btn-sm me-2"><i class="bi bi-vk"></i> VK</a>
+                                <a href="#" class="btn btn-outline-info btn-sm me-2"><i class="bi bi-telegram"></i> Telegram</a>
+                                <a href="#" class="btn btn-outline-danger btn-sm"><i class="bi bi-youtube"></i> YouTube</a>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-question-circle"></i> <strong>Вопросы по поступлению:</strong><br>
+                        Задайте их по телефону приёмной комиссии или через форму обратной связи в личном кабинете.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

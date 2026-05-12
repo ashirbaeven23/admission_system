@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Управление пользователями</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr class="table-primary">
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Имя пользователя</th>
+                            <th>Телефон</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.phone|default:"—" }}</td>
+                            <td>
+                                <span class="badge {% if user.role == 'admin' %}bg-danger{% elif user.role == 'curator' %}bg-warning{% elif user.role == 'operator' %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {{ user.get_role_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                <span class="badge bg-success">Активен</span>
+                                {% else %}
+                                <span class="badge bg-danger">Заблокирован</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editRoleModal{{ user.id }}">
+                                    <i class="bi bi-pencil"></i> Роль
+                                </button>
+                                {% if user.is_active %}
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#blockModal{{ user.id }}">
+                                    <i class="bi bi-lock"></i> Блок
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#unblockModal{{ user.id }}">
+                                    <i class="bi bi-unlock"></i> Разблок
+                                </button>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Modal edit role -->
+                            <div class="modal fade" id="editRoleModal{{ user.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                                            <input type="hidden" name="action" value="change_role">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Изменить роль пользователя</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <select name="role" class="form-select">
+                                                    <option value="applicant" {% if user.role == 'applicant' %}selected{% endif %}>Абитуриент</option>
+                                                    <option value="operator" {% if user.role == 'operator' %}selected{% endif %}>Оператор</option>
+                                                    <option value="curator" {% if user.role == 'curator' %}selected{% endif %}>Куратор</option>
+                                                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+                                                </select>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            </td>
+                         </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

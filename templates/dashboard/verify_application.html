@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0">Верификация заявления № {{ application.application_number }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Информация об абитуриенте</h5>
+                        <table class="table table-borderless">
+                            <tr><td style="width: 120px;"><strong>ФИО:</strong></td><td>{{ application.applicant.profile.last_name }} {{ application.applicant.profile.first_name }} {{ application.applicant.profile.patronymic }}</td></tr>
+                            <tr><td><strong>Email:</strong></td><td>{{ application.applicant.email }}</td></tr>
+                            <tr><td><strong>Телефон:</strong></td><td>{{ application.applicant.phone }}</td></tr>
+                            <tr><td><strong>Паспорт:</strong></td><td>{{ application.applicant.profile.passport_series }} {{ application.applicant.profile.passport_number }}</td></tr>
+                            <tr><td><strong>СНИЛС:</strong></td><td>{{ application.applicant.profile.snils|default:"—" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Информация о заявлении</h5>
+                        <table class="table table-borderless">
+                            <tr><td style="width: 120px;"><strong>Специальность:</strong></td><td>{{ application.speciality.name }}</td></tr>
+                            <tr><td><strong>Код:</strong></td><td>{{ application.speciality.code }}</td></tr>
+                            <tr><td><strong>Сумма баллов:</strong></td><td><strong class="text-primary">{{ application.total_score }}</strong></td></tr>
+                            <tr><td><strong>Место в рейтинге:</strong></td><td><span class="badge bg-primary">{{ position }}</span> из {{ application.get_total_applicants }}</td></tr>
+                            <tr><td><strong>Бюджетных мест:</strong></td><td>{{ application.speciality.budget_places }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5>Результаты ЕГЭ</h5>
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Математика</h6>
+                                <h3>{{ application.math_score }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Русский язык</h6>
+                                <h3>{{ application.russian_score }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Профильный предмет</h6>
+                                <h3>{{ application.profile_score }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5>Загруженные документы</h5>
+                {% if application.documents.all %}
+                <div class="list-group mb-4">
+                    {% for doc in application.documents.all %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ doc.get_document_type_display }}
+                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">Скачать</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-warning">Документы не загружены</div>
+                {% endif %}
+                
+                <hr>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий (необязательно)</label>
+                        <textarea name="comment" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="action" value="approve" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Одобрить заявку
+                        </button>
+                        <button type="submit" name="action" value="enroll" class="btn btn-primary btn-lg" {% if position > application.speciality.budget_places %}disabled{% endif %}>
+                            <i class="bi bi-trophy"></i> Зачислить абитуриента
+                        </button>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger btn-lg">
+                            <i class="bi bi-x-circle"></i> Отклонить заявку
+                        </button>
+                    </div>
+                </form>
+                
+                {% if position > application.speciality.budget_places %}
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    <strong>Внимание!</strong> Абитуриент не входит в число бюджетных мест 
+                    ({{ position }}-е место при {{ application.speciality.budget_places }} бюджетных местах).
+                    Вы можете одобрить заявку, но зачисление станет доступно только при появлении свободных мест.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <!-- Основная информация -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Заявление № {{ application.application_number }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Информация о заявлении</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 150px;"><strong>Специальность:</strong></td>
+                                <td>{{ application.speciality.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Код специальности:</strong></td>
+                                <td>{{ application.speciality.code }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Форма обучения:</strong></td>
+                                <td>{{ application.speciality.get_study_form_display }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Статус:</strong></td>
+                                <td>
+                                    <span class="badge status-{{ application.status }}">
+                                        {{ application.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Дата подачи:</strong></td>
+                                <td>{{ application.created_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Последнее обновление:</strong></td>
+                                <td>{{ application.updated_at|date:"d.m.Y H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Результаты ЕГЭ</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 180px;"><strong>Математика:</strong></td>
+                                <td>{{ application.math_score }} баллов</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Русский язык:</strong></td>
+                                <td>{{ application.russian_score }} баллов</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Профильный предмет:</strong></td>
+                                <td>{{ application.profile_score }} баллов</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Индивидуальные достижения:</strong></td>
+                                <td>+{{ application.individual_achievements }} баллов</td>
+                            </tr>
+                            <tr class="table-primary">
+                                <td><strong>ИТОГО:</strong></td>
+                                <td><strong class="fs-4">{{ application.total_score }} баллов</strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if application.comments %}
+                <hr>
+                <h5>Комментарии</h5>
+                <div class="alert alert-info">
+                    {{ application.comments }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Личные данные абитуриента -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">Личные данные абитуриента</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 180px;"><strong>Фамилия:</strong></td>
+                                <td>{{ application.applicant.profile.last_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Имя:</strong></td>
+                                <td>{{ application.applicant.profile.first_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Отчество:</strong></td>
+                                <td>{{ application.applicant.profile.patronymic|default:"—" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Дата рождения:</strong></td>
+                                <td>{{ application.applicant.profile.birth_date|date:"d.m.Y"|default:"—" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Место рождения:</strong></td>
+                                <td>{{ application.applicant.profile.birth_place|default:"—" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td style="width: 180px;"><strong>Email:</strong></td>
+                                <td>{{ application.applicant.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Телефон:</strong></td>
+                                <td>{{ application.applicant.phone|default:"—" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Паспорт:</strong></td>
+                                <td>{{ application.applicant.profile.passport_series }} {{ application.applicant.profile.passport_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Кем выдан:</strong></td>
+                                <td>{{ application.applicant.profile.passport_issued_by|default:"—" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Адрес:</strong></td>
+                                <td>{{ application.applicant.profile.address|default:"—" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Документы -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">Загруженные документы</h4>
+            </div>
+            <div class="card-body">
+                {% if application.documents.all %}
+                <div class="list-group">
+                    {% for doc in application.documents.all %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-file-earmark-text"></i>
+                            <strong>{{ doc.get_document_type_display }}</strong>
+                            <small class="text-muted ms-2">({{ doc.uploaded_at|date:"d.m.Y H:i" }})</small>
+                        </div>
+                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                            <i class="bi bi-download"></i> Скачать
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Документы не загружены</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Рейтинг и шансы -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0">Рейтинг и шансы на поступление</h4>
+            </div>
+            <div class="card-body">
+                {% with position=application.get_position_in_rating total=application.get_total_applicants %}
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded">
+                            <h5>Ваше место</h5>
+                            <h2 class="display-4 {% if position <= application.speciality.budget_places %}text-success{% else %}text-warning{% endif %}">
+                                {{ position }}
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded">
+                            <h5>Всего абитуриентов</h5>
+                            <h2 class="display-4">{{ total }}</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded">
+                            <h5>Бюджетных мест</h5>
+                            <h2 class="display-4">{{ application.speciality.budget_places }}</h2>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h5>Прогноз поступления:</h5>
+                    {% if position <= application.speciality.budget_places %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill"></i> <strong>Шанс высокий!</strong> Вы в числе бюджетных мест.
+                    </div>
+                    {% elif position <= application.speciality.budget_places|add:"10" %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill"></i> <strong>Шанс средний.</strong> Вы в резервном списке.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-x-circle-fill"></i> <strong>Шанс низкий.</strong> Рекомендуем рассмотреть другие специальности.
+                    </div>
+                    {% endif %}
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+        
+        <!-- Кнопки действий -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+            <a href="{% url 'applications:my_applications' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к моим заявлениям
+            </a>
+            
+            {% if application.status == 'enrolled' and application.order_pdf %}
+            <a href="{% url 'dashboard:download_order_pdf' application.id %}" class="btn btn-success">
+                <i class="bi bi-file-pdf"></i> Скачать приказ о зачислении
+            </a>
+            {% endif %}
+            
+            {% if user.role == 'curator' and application.status == 'reviewed' %}
+            <a href="{% url 'dashboard:verify_application' application.id %}" class="btn btn-warning">
+                <i class="bi bi-check2-circle"></i> Верифицировать заявку
+            </a>
+            {% endif %}
+            
+            {% if user.role == 'operator' and application.status == 'submitted' %}
+            <a href="{% url 'dashboard:review_application' application.id %}" class="btn btn-info">
+                <i class="bi bi-eye"></i> Проверить заявку
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-badge {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .status-draft { background: #e2e3e5; color: #383d41; }
+    .status-submitted { background: #cce5ff; color: #004085; }
+    .status-reviewed { background: #fff3cd; color: #856404; }
+    .status-approved { background: #d1ecf1; color: #0c5460; }
+    .status-enrolled { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+    .fs-4 {
+        font-size: 1.5rem !important;
+    }
+</style>
+{% endblock %}

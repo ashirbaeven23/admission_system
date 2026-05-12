@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">Системная статистика</h1>
+            <p class="text-muted">Полная статистика работы приемной комиссии</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5>Всего пользователей</h5>
+                    <h2 class="display-4">{{ stats.total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5>Всего заявлений</h5>
+                    <h2 class="display-4">{{ stats.total_applications }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5>Всего документов</h5>
+                    <h2 class="display-4">{{ stats.total_documents }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5>Процент зачисления</h5>
+                    <h2 class="display-4">{{ stats.enrollment_rate }}%</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Пользователи по ролям</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Роль</th>
+                                    <th>Количество</th>
+                                    <th>Процент</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for role in stats.users_by_role %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {% if role.role == 'applicant' %}👨‍🎓 Абитуриент
+                                            {% elif role.role == 'operator' %}👨‍💼 Оператор
+                                            {% elif role.role == 'curator' %}👩‍🏫 Куратор
+                                            {% elif role.role == 'admin' %}👑 Администратор
+                                            {% else %}{{ role.role }}
+                                            {% endif %}
+                                        </strong>
+                                    </td>
+                                    <td>{{ role.count }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            {% widthratio role.count stats.total_users 100 as percent %}
+                                            <div class="progress-bar bg-primary" style="width: {{ percent }}%">
+                                                {{ percent }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Статусы заявлений</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Статус</th>
+                                    <th>Количество</th>
+                                    <th>Процент</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for status in stats.applications_by_status %}
+                                <tr>
+                                    <td>
+                                        {% if status.status == 'draft' %}📝 Черновик
+                                        {% elif status.status == 'submitted' %}📨 Подано
+                                        {% elif status.status == 'reviewed' %}🔍 На проверке
+                                        {% elif status.status == 'approved' %}✅ Одобрено
+                                        {% elif status.status == 'enrolled' %}🎓 Зачислен
+                                        {% elif status.status == 'rejected' %}❌ Отклонено
+                                        {% else %}{{ status.status }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ status.count }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            {% widthratio status.count stats.total_applications 100 as percent %}
+                                            <div class="progress-bar bg-success" style="width: {{ percent }}%">
+                                                {{ percent }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Статистика по специальностям</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr class="table-primary">
+                            <th>Специальность</th>
+                            <th>Заявлений</th>
+                            <th>Средний балл</th>
+                            <th>Минимальный балл</th>
+                            <th>Максимальный балл</th>
+                        </table>
+                    </thead>
+                    <tbody>
+                        {% for spec in stats.applications_by_speciality %}
+                        <tr>
+                            <td><strong>{{ spec.speciality__name }}</strong><br>
+                                <small class="text-muted">{{ spec.speciality__code }}</small>
+                            </td>
+                            <td>{{ spec.count }}</td>
+                            <td>
+                                {% if spec.avg_score %}
+                                    {{ spec.avg_score|floatformat:1 }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if spec.min_score %}
+                                    {{ spec.min_score }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if spec.max_score %}
+                                    {{ spec.max_score }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5>Дополнительная статистика</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="alert alert-info">
+                        <i class="bi bi-file-text"></i>
+                        <strong>Среднее количество заявлений на специальность</strong>
+                        <h3 class="mt-2">
+                            {% widthratio stats.total_applications stats.applications_by_speciality|length 1 as avg %}
+                            {{ avg|floatformat:1 }}
+                        </h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-success">
+                        <i class="bi bi-trophy"></i>
+                        <strong>Средний балл всех абитуриентов</strong>
+                        <h3 class="mt-2">
+                            {% for spec in stats.applications_by_speciality %}
+                                {% if forloop.first %}
+                                    {{ spec.avg_score|floatformat:1 }}
+                                {% endif %}
+                            {% endfor %}
+                        </h3>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-people"></i>
+                        <strong>Соотношение мужчин/женщин</strong>
+                        <h3 class="mt-2">В разработке</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

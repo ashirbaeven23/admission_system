@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<!-- Hero секция -->
+<div class="hero-section bg-gradient-primary text-white py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Колледж Будущего</h1>
+                <p class="lead mb-4">Качественное образование для успешной карьеры. Современные специальности, опытные преподаватели, отличные условия для обучения.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'dashboard:specialities' %}" class="btn btn-light btn-lg">Выбрать специальность</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg">Подать заявление</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-25 rounded-4 p-4 text-center">
+                            <h2 class="display-4 fw-bold">{{ stats.total_students }}+</h2>
+                            <p class="mb-0">Студентов</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-25 rounded-4 p-4 text-center">
+                            <h2 class="display-4 fw-bold">{{ stats.total_specialities }}</h2>
+                            <p class="mb-0">Специальностей</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-25 rounded-4 p-4 text-center">
+                            <h2 class="display-4 fw-bold">{{ stats.budget_places }}</h2>
+                            <p class="mb-0">Бюджетных мест</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-25 rounded-4 p-4 text-center">
+                            <h2 class="display-4 fw-bold">{{ stats.graduates_employed }}%</h2>
+                            <p class="mb-0">Трудоустройство</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Преимущества -->
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-6 mb-4">Почему выбирают нас</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <i class="bi bi-mortarboard fs-1 text-primary"></i>
+                    <h4 class="mt-3">Современные программы</h4>
+                    <p>Актуальные знания, востребованные на рынке труда</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <i class="bi bi-people fs-1 text-primary"></i>
+                    <h4 class="mt-3">Опытные преподаватели</h4>
+                    <p>Практикующие специалисты и кандидаты наук</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <i class="bi bi-building fs-1 text-primary"></i>
+                    <h4 class="mt-3">Современная инфраструктура</h4>
+                    <p>Лаборатории, библиотека, спортивный комплекс</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Популярные специальности -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Популярные специальности</h2>
+                <a href="{% url 'dashboard:specialities' %}" class="btn btn-outline-primary">Все специальности →</a>
+            </div>
+        </div>
+        {% for spec in specialities %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-primary mb-2">{{ spec.code }}</span>
+                            <h5 class="card-title">{{ spec.name }}</h5>
+                        </div>
+                        <span class="badge bg-success">{{ spec.get_degree_display }}</span>
+                    </div>
+                    <p class="card-text mt-3">{{ spec.description|truncatewords:20 }}</p>
+                    <hr>
+                    <div class="row small text-muted">
+                        <div class="col-6">
+                            <i class="bi bi-clock"></i> {{ spec.duration }} года
+                        </div>
+                        <div class="col-6">
+                            <i class="bi bi-person-video"></i> {{ spec.get_study_form_display }}
+                        </div>
+                        <div class="col-12 mt-2">
+                            <i class="bi bi-cash"></i> от {{ spec.tuition_fee }} ₽/год
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a href="{% url 'dashboard:speciality_detail' spec.id %}" class="btn btn-primary w-100">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Новости -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="mb-4">Новости и события</h2>
+        </div>
+        {% for news in news_list %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    {% if news.is_important %}
+                        <span class="badge bg-danger mb-2">Важно</span>
+                    {% endif %}
+                    <h5 class="card-title">{{ news.title }}</h5>
+                    <p class="card-text">{{ news.content|truncatewords:30 }}</p>
+                </div>
+                <div class="card-footer bg-white border-0 text-muted small">
+                    {{ news.created_at|date:"d.m.Y" }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- FAQ -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="mb-4">Часто задаваемые вопросы</h2>
+        </div>
+        <div class="col-md-8 mx-auto">
+            <div class="accordion" id="faqAccordion">
+                {% for faq in faq_list %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ forloop.counter }}">
+                            {{ faq.question }}
+                        </button>
+                    </h2>
+                    <div id="faq{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            {{ faq.answer }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">Рейтинг абитуриентов</h4>
+    </div>
+    <div class="card-body">
+        <form method="get" class="mb-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <select name="speciality" class="form-select" onchange="this.form.submit()">
+                        <option value="">Выберите специальность</option>
+                        {% for spec in specialities %}
+                            <option value="{{ spec.id }}" {% if current_speciality.id == spec.id %}selected{% endif %}>
+                                {{ spec.name }} (бюджетных мест: {{ spec.budget_places }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'applications:rating_list' %}" class="btn btn-secondary w-100">Сбросить</a>
+                </div>
+            </div>
+        </form>
+        
+        {% if current_speciality %}
+            <h5 class="mb-3">{{ current_speciality.name }} ({{ current_speciality.code }})</h5>
+            <p>Бюджетных мест: {{ current_speciality.budget_places }} | Проходной балл 2025: {{ current_speciality.passing_score_2025|default:"—" }}</p>
+            
+            {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr class="table-primary">
+                            <th style="width: 80px;">Место</th>
+                            <th>№ заявления</th>
+                            <th>ФИО абитуриента</th>
+                            <th>Сумма баллов</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in applications %}
+                        <tr {% if user == item.application.applicant %}class="table-warning"{% endif %}>
+                            <td>
+                                <strong>
+                                    {% if item.position == 1 %}
+                                        🏆 {{ item.position }}
+                                    {% else %}
+                                        {{ item.position }}
+                                    {% endif %}
+                                </strong>
+                            </td>
+                            <td>{{ item.application.application_number }}</td>
+                            <td>
+                                {{ item.application.applicant.profile.last_name }} 
+                                {{ item.application.applicant.profile.first_name }}
+                            </td>
+                            <td><strong class="text-primary">{{ item.application.total_score }}</strong></td>
+                            <td>
+                                <span class="badge status-{{ item.application.status }}">
+                                    {{ item.application.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% if forloop.counter == current_speciality.budget_places %}
+                        <tr class="table-success">
+                            <td colspan="5" class="text-center">
+                                <i class="bi bi-arrow-down"></i> Бюджетные места ({{ current_speciality.budget_places }})
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Нет поданных заявлений</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                На эту специальность пока нет поданных заявлений
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-graph-up fs-1 text-muted"></i>
+            <p class="mt-3">Выберите специальность для просмотра рейтинга</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .status-draft { background: #e2e3e5; color: #383d41; }
+    .status-submitted { background: #cce5ff; color: #004085; }
+    .status-reviewed { background: #fff3cd; color: #856404; }
+    .status-approved { background: #d1ecf1; color: #0c5460; }
+    .status-enrolled { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+    .table-warning {
+        background-color: #fff3cd !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 mb-4">Все специальности</h1>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Уровень образования</label>
+                            <select name="degree" class="form-select">
+                                <option value="">Все</option>
+                                <option value="bachelor" {% if current_degree == 'bachelor' %}selected{% endif %}>Бакалавриат</option>
+                                <option value="specialist" {% if current_degree == 'specialist' %}selected{% endif %}>Специалитет</option>
+                                <option value="master" {% if current_degree == 'master' %}selected{% endif %}>Магистратура</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Форма обучения</label>
+                            <select name="study_form" class="form-select">
+                                <option value="">Все</option>
+                                <option value="full_time" {% if current_form == 'full_time' %}selected{% endif %}>Очная</option>
+                                <option value="part_time" {% if current_form == 'part_time' %}selected{% endif %}>Заочная</option>
+                                <option value="evening" {% if current_form == 'evening' %}selected{% endif %}>Очно-заочная</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Применить фильтр</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Список специальностей -->
+        {% for spec in specialities %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-primary">{{ spec.code }}</span>
+                            <span class="badge bg-success ms-2">{{ spec.get_degree_display }}</span>
+                        </div>
+                        <span class="text-primary fw-bold">{{ spec.budget_places }} бюджетных мест</span>
+                    </div>
+                    <h5 class="card-title">{{ spec.name }}</h5>
+                    <p class="card-text">{{ spec.description|truncatewords:30 }}</p>
+                    <hr>
+                    <div class="row text-muted small">
+                        <div class="col-md-6">
+                            <i class="bi bi-clock"></i> Срок обучения: {{ spec.duration }} года
+                        </div>
+                        <div class="col-md-6">
+                            <i class="bi bi-person-video"></i> Форма: {{ spec.get_study_form_display }}
+                        </div>
+                        <div class="col-md-6">
+                            <i class="bi bi-cash"></i> Стоимость: {{ spec.tuition_fee }} ₽/год
+                        </div>
+                        <div class="col-md-6">
+                            <i class="bi bi-trophy"></i> Проходной балл: {{ spec.passing_score_2025 }}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a href="{% url 'dashboard:speciality_detail' spec.id %}" class="btn btn-outline-primary w-100">Подробнее о специальности</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">Специальности не найдены</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
